@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#163024">
+<title>Учебные стенды 0,4 кВ • Смирнов И. С.</title>
+<style>
+  :root {
+    --parchment: #F5F0E6;
+    --ivory: #FCFBF7;
+    --vellum: #EFE8D8;
+    --forest: #163024;
+    --forest-deep: #0E2118;
+    --brass: #9C7A40;
+    --brass-light: #C8A96E;
+    --ink: #1E1C19;
+    --ink-muted: #5C5549;
+    --border: #CFC4AE;
+    --border-strong: #B09E80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    background-color: var(--parchment);
+    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ==================== ANIMATED SPLASH SCREEN ==================== */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 50% 35%, #1D3E2E 0%, var(--forest-deep) 80%);
+    color: #F7F3E8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 22px;
+    text-align: center;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #splash.hidden {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .splash-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(200, 169, 110, 0.45);
+    outline-offset: 5px;
+    background: radial-gradient(circle, #224A37 0%, #10241B 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: scale(0.75);
+    animation: splashPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  }
+
+  .splash-icon svg { width: 26px; height: 26px; fill: var(--brass-light); }
+  .splash-icon span { font-size: 9px; letter-spacing: 1.4px; color: #E8DFC8; font-weight: 700; margin-top: 2px; }
+
+  .splash-photo-frame {
+    width: min(310px, 84vw);
+    aspect-ratio: 16 / 10;
+    border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(200, 169, 110, 0.4);
+    outline-offset: 5px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(14px);
+    animation: splashFadeUp 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  }
+
+  .splash-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: contrast(1.06) sepia(0.14);
+    animation: slowZoom 5s ease-out forwards;
+  }
+
+  .splash-kicker {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--brass-light);
+    margin-bottom: 6px;
+    opacity: 0;
+    animation: splashFadeUp 0.8s ease 0.65s forwards;
+  }
+
+  .splash-title {
+    font-size: clamp(22px, 5.5vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #FAF7F0;
+    margin-bottom: 6px;
+    opacity: 0;
+    animation: splashFadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .splash-author {
+    font-size: 15px;
+    font-style: italic;
+    color: #D2DDD6;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: splashFadeUp 0.8s ease 0.95s forwards;
+  }
+
+  .splash-progress {
+    width: 190px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    opacity: 0;
+    animation: splashFadeUp 0.5s ease 1.0s forwards;
+  }
+
+  .splash-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--brass), var(--brass-light));
+    animation: fillBar 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.9s forwards;
+  }
+
+  .splash-skip {
+    background: transparent;
+    border: 1px solid rgba(200, 169, 110, 0.5);
+    color: #E8DFC8;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 6px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    opacity: 0;
+    animation: splashFadeUp 0.6s ease 1.15s forwards;
+  }
+
+  @keyframes splashPop {
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes splashFadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slowZoom {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.07); }
+  }
+  @keyframes fillBar {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* ==================== MAIN HUB ==================== */
+  #hub {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hub-header {
+    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%);
+    color: #FAF7F0;
+    border-bottom: 3px double var(--brass-light);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .hub-brand { display: flex; align-items: center; gap: 12px; }
+  .hub-crest {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid var(--brass-light);
+    background: #1B3B2B;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--brass-light); font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .hub-brand h1 { font-size: 16.5px; line-height: 1.2; }
+  .hub-brand p { font-size: 11.5px; color: #C7D3CC; font-style: italic; }
+
+  .replay-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(200, 169, 110, 0.55);
+    color: #E8DFC8;
+    font-family: inherit;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hub-body {
+    flex: 1;
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 16px 28px;
+  }
+
+  /* Author Banner */
+  .author-card {
+    background: var(--ivory);
+    border: 1px solid var(--border-strong);
+    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 4px 14px rgba(30,28,25,0.06);
+    border-radius: 3px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .author-thumb {
+    width: 86px;
+    height: 64px;
+    border: 1.5px solid var(--brass);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .author-thumb img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+    filter: contrast(1.05) sepia(0.12);
+  }
+
+  .author-info h2 { font-size: 15px; color: var(--forest); margin-bottom: 2px; }
+  .author-info p { font-size: 12.5px; color: var(--ink-muted); font-style: italic; line-height: 1.38; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  /* Lecture Cards */
+  .lecture-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .lec-card {
+    background: var(--ivory);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--forest);
+    border-radius: 3px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    text-align: left;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .lec-card:active { transform: scale(0.985); }
+  .lec-card:hover { border-left-color: var(--brass); box-shadow: 0 5px 16px rgba(22, 48, 36, 0.1); }
+
+  .lec-num {
+    min-width: 34px; height: 34px;
+    background: var(--forest);
+    color: var(--brass-light);
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+
+  .lec-title { font-size: 14.5px; font-weight: 700; color: var(--forest); line-height: 1.28; margin-bottom: 4px; }
+  .lec-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.38; }
+
+  .lec-card.locked {
+    opacity: 0.52;
+    cursor: default;
+    border-left-color: var(--border-strong);
+  }
+  .lec-card.locked .lec-num { background: var(--vellum); color: var(--ink-muted); border-color: var(--border); }
+
+  /* ==================== LECTURE VIEWER (FULLSCREEN IFRAME) ==================== */
+  #viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--parchment);
+    display: none;
+    flex-direction: column;
+  }
+
+  #viewer.open { display: flex; }
+
+  .viewer-bar {
+    background: var(--forest);
+    color: #FAF7F0;
+    border-bottom: 2px solid var(--brass-light);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--brass-light);
+    color: #FAF7F0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .viewer-title {
+    font-size: 14px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #standFrame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: var(--parchment);
+  }
+
+  footer {
+    text-align: center;
+    padding: 12px 16px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: var(--vellum);
+    border-top: 1px solid var(--border-strong);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SPLASH SCREEN ==================== -->
+<div id="splash">
+  <div class="splash-icon">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+    <span>0,4 кВ</span>
+  </div>
+
+  <div class="splash-photo-frame">
+    <img src="author.jpg" alt="Смирнов И. С.">
+  </div>
+
+  <div class="splash-kicker">Интерактивный курс электроснабжения</div>
+  <div class="splash-title">Учебные стенды</div>
+  <div class="splash-author">Автор: инженер-энергетик Смирнов И. С.</div>
+
+  <div class="splash-progress"><div class="splash-bar" id="splashBar"></div></div>
+  <button class="splash-skip" onclick="hideSplash()">Открыть стенды →</button>
+</div>
+
+<!-- ==================== MAIN MENU HUB ==================== -->
+<div id="hub">
+  <div class="hub-header">
+    <div class="hub-brand">
+      <div class="hub-crest">0,4</div>
+      <div>
+        <h1>Учебные стенды • 0,4 кВ</h1>
+        <p>Разработка инженера-энергетика Смирнова И. С.</p>
+      </div>
+    </div>
+    <button class="replay-btn" onclick="replaySplash()">Заставка</button>
+  </div>
+
+  <div class="hub-body">
+    <div class="author-card">
+      <div class="author-thumb"><img src="author.jpg" alt="Смирнов И. С."></div>
+      <div class="author-info">
+        <h2>Курс физики сетей 0,4 кВ</h2>
+        <p>Наглядные интерактивные стенды, живые осциллограммы, векторные диаграммы и экзаменационные практикумы. Работает полностью офлайн.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Доступные интерактивные стенды (I – V)</div>
+    <div class="lecture-list">
+      <button class="lec-card" onclick="openLecture('lectures/lecture_01.html', 'Лекция I • Фаза и ноль')">
+        <div class="lec-num">I</div>
+        <div>
+          <div class="lec-title">Что такое фаза и что такое ноль</div>
+          <div class="lec-desc">Осциллограф 230/325,3 В, закон Кирхгофа, глухозаземлённая нейтраль, обрыв нуля и шкала ГОСТ IEC 60479-1.</div>
+        </div>
+      </button>
+
+      <button class="lec-card" onclick="openLecture('lectures/lecture_02.html', 'Лекция II • 230 В и 400 В')">
+        <div class="lec-num">II</div>
+        <div>
+          <div class="lec-title">Почему в розетке 230 В, а между фазами 400 В</div>
+          <div class="lec-desc">Чудо постоянной мощности pΣ = const, векторы, формула Эйлера, Звезда/Треугольник, экономия меди и ввод C25.</div>
+        </div>
+      </button>
+
+      <button class="lec-card" onclick="openLecture('lectures/lecture_03.html', 'Лекция III • 3 и 5 жил в кабеле')">
+        <div class="lec-num">III</div>
+        <div>
+          <div class="lec-title">Зачем в кабеле 3 и 5 жил</div>
+          <div class="lec-desc">Условие АОП, УЗО в 2-проводной сети, «смертельная перемычка», адиабатический нагрев жилы PE и маркировка ГОСТ.</div>
+        </div>
+      </button>
+
+      <button class="lec-card" onclick="openLecture('lectures/lecture_04.html', 'Лекция IV • Откуда берётся земля')">
+        <div class="lec-num">IV</div>
+        <div>
+          <div class="lec-title">Откуда берётся «земля» и возврат тока</div>
+          <div class="lec-desc">Петля PE против грунта, воронка потенциала и напряжение шага, расчёт вертикальных штырей и экранирование ηв.</div>
+        </div>
+      </button>
+
+      <button class="lec-card" onclick="openLecture('lectures/lecture_05.html', 'Лекция V • PEN-проводник')">
+        <div class="lec-num">V</div>
+        <div>
+          <div class="lec-title">PEN-проводник: почему нельзя рвать и путать с N</div>
+          <div class="lec-desc">Живая осциллограмма 3-й гармоники 150 Гц, запрет 4P-автомата на PEN, правило 10/16 мм² и потенциал вдоль линии.</div>
+        </div>
+      </button>
+
+      <div class="lec-card locked">
+        <div class="lec-num">VI+</div>
+        <div>
+          <div class="lec-title">Лекции VI – X (следующие модули)</div>
+          <div class="lec-desc">Разделение PEN, Системы заземления, СУП, ДСУП и КУП в ванной, Обрыв нуля в доме.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Разработка инженера-энергетика Смирнова И. С. • Версия 1.0 (5 стендов)
+  </footer>
+</div>
+
+<!-- ==================== FULLSCREEN LECTURE VIEWER ==================== -->
+<div id="viewer">
+  <div class="viewer-bar">
+    <button class="back-btn" onclick="closeLecture()">← В меню</button>
+    <div class="viewer-title" id="viewerTitle">Стенд</div>
+  </div>
+  <iframe id="standFrame" src="about:blank"></iframe>
+</div>
+
+<script>
+let splashTimer = null;
+
+function hideSplash() {
+  clearTimeout(splashTimer);
+  document.getElementById('splash').classList.add('hidden');
+}
+
+function replaySplash() {
+  const sp = document.getElementById('splash');
+  const bar = document.getElementById('splashBar');
+  sp.classList.remove('hidden');
+  bar.style.animation = 'none';
+  bar.offsetHeight; // reflow
+  bar.style.animation = 'fillBar 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards';
+  clearTimeout(splashTimer);
+  splashTimer = setTimeout(hideSplash, 3200);
+}
+
+function openLecture(url, title) {
+  document.getElementById('viewerTitle').textContent = title;
+  document.getElementById('standFrame').src = url;
+  document.getElementById('viewer').classList.add('open');
+}
+
+function closeLecture() {
+  document.getElementById('viewer').classList.remove('open');
+  document.getElementById('standFrame').src = 'about:blank';
+}
+
+// Called by Android MainActivity when hardware Back button is pressed
+window.androidGoBack = function() {
+  if (document.getElementById('viewer').classList.contains('open')) {
+    closeLecture();
+    return true;
+  }
+  return false;
+};
+
+// Auto-dismiss splash screen smoothly after 3.4s
+splashTimer = setTimeout(hideSplash, 3400);
+</script>
+</body>
+</html>

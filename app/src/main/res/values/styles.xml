@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Electro04kV" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#12281E</item>
+        <item name="android:statusBarColor">#12281E</item>
+    </style>
+</resources>
